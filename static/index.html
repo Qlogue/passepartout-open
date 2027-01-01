@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><head><script>document.write('<base href="'+(location.pathname.startsWith('/passepartout')?'/passepartout/':'/')+'">')</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="static/manifest.webmanifest"><meta name="theme-color" content="#00132D">
+<title>Passepartout</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--n:#00132D;--o:#626B3B;--p:#F7F6F2;--g:#D5B16C}
+*{box-sizing:border-box}body{margin:0;background:var(--p);color:var(--n);font:16px/1.55 'DM Sans',sans-serif}
+h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400;margin:0}
+.lab{background:var(--g);text-align:center;font-size:13px;font-weight:600;padding:7px 12px}
+header{background:var(--n);color:var(--p);padding:22px 18px 0;text-align:center;overflow:hidden}
+header h1{font-size:46px;line-height:1.1}header p{margin:4px 0;color:var(--g)}
+.bubble{display:inline-block;background:var(--p);color:var(--n);border-radius:16px;padding:10px 14px;margin-top:10px;max-width:340px;min-height:50px}
+#scene{display:block;width:100%;max-width:640px;margin:auto;height:230px;cursor:pointer}
+main{max-width:640px;margin:auto;padding:18px}
+.card{background:#fff;border:1px solid #e4e1d5;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 8px 28px rgba(0,19,45,.07)}
+textarea,input[type=text]{width:100%;font:inherit;padding:12px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);color:var(--n)}
+.row{display:flex;gap:10px;margin-top:10px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border:1px solid var(--g);background:none;border-radius:99px;padding:5px 12px;font:13px 'DM Sans';color:var(--n);cursor:pointer}
+.dial{margin-top:18px}.dial label{display:flex;justify-content:space-between;font-weight:600}.dial label span{color:var(--o);font-weight:400}
+.dial small{color:#5d6472}input[type=range]{width:100%;height:30px;accent-color:var(--g)}input:disabled{opacity:.35}
+#go{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;background:var(--n);color:var(--p);font:600 17px 'DM Sans';cursor:pointer}#go:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+#route{display:none;justify-content:space-between;margin:4px 8px 16px;border-top:3px dotted var(--g)}
+#route i{width:28px;height:28px;margin-top:-16px;border-radius:50%;background:#fff;border:2px solid var(--g);font:600 13px/24px 'DM Sans';text-align:center}
+#route i.done{background:var(--g)}#route i.now{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(213,177,108,.3)}}
+#status{text-align:center;color:var(--o);margin-bottom:12px}
+article h3{font-size:20px;margin-bottom:6px}article div{white-space:pre-wrap;overflow-wrap:anywhere}a{color:var(--n)}
+details{border-top:1px solid #e4e1d5;padding:12px 0}button.save{border:1px solid var(--g);background:none;border-radius:99px;padding:4px 12px;margin:6px 8px 0 0;font:600 13px 'DM Sans';color:var(--n);cursor:pointer}details.more{border:0;padding:4px 0;font-size:14px}details.more summary{font-weight:400;color:var(--o)}summary{font-weight:600;cursor:pointer}
+footer{font-size:13px;color:var(--o);padding-top:8px}footer img{height:30px;display:block;margin:12px 0 0 auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.leg{transform-origin:0 -46px;animation:step 1s ease-in-out infinite alternate}.leg.b{animation-delay:-1s}
+@keyframes step{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+#bot{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{translate:0 -4px}}
+.eyes{animation:blink 4s infinite;transform-origin:12px -136px}@keyframes blink{96%{transform:scaleY(.1)}}
+.busy .leg{animation-duration:.35s}.hop #bot{animation:hop .5s}@keyframes hop{50%{translate:0 -26px}}
+.trail{animation:dash 2s linear infinite}@keyframes dash{to{stroke-dashoffset:-48}}
+.plane{offset-path:path('M10 150Q110 40 210 90T410 60');offset-rotate:auto;animation:fly 9s linear infinite}@keyframes fly{to{offset-distance:100%}}
+.mer{animation:spin 8s ease-in-out infinite alternate;transform-origin:210px 400px}.two{animation-delay:-4s}@keyframes spin{to{transform:scaleX(.15)}}
+
+input[type=date],input[type=number],select{width:100%;min-width:0;font:inherit;padding:11px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);color:var(--n)}
+.row label{flex:1;min-width:0;font-size:13px;color:var(--o)}.money select{width:92px;flex:none}#bands{margin-top:10px}
+.chips button.on,.seg button.on{background:var(--n);color:var(--p);border-color:var(--n)}
+.lbl{font-weight:600;margin:18px 0 6px}.seg{display:flex;gap:8px}.seg button{flex:1;padding:10px;border:1px solid var(--g);border-radius:12px;background:none;font:600 16px 'DM Sans';color:var(--n);cursor:pointer}
+.knobs{display:flex;gap:12px;margin-top:22px}.knobbox{flex:1;text-align:center;font-size:14px}.knobbox em{display:block;font-style:normal;font-weight:600}.knobbox small{color:#5d6472}
+.knob{--v:0;--c:#3f8a4f;width:124px;height:124px;margin:8px auto;border-radius:50%;position:relative;cursor:grab;touch-action:none;
+background:conic-gradient(from 225deg,var(--c) calc(var(--v)*2.7deg),#e8e5da 0 270deg,transparent 0)}
+.knob::after{content:'';position:absolute;inset:13px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,19,45,.2)}
+.knob i{position:absolute;inset:0;z-index:2;rotate:calc(var(--v)*2.7deg - 135deg)}.knob i::before{content:'';position:absolute;left:calc(50% - 4px);top:18px;width:8px;height:22px;border-radius:4px;background:var(--c)}
+.knob span{position:absolute;inset:0;z-index:1;display:grid;place-content:center;padding-top:18px;font:600 22px 'DM Sans'}
+.off{opacity:.35;pointer-events:none}
+.sl{margin-top:20px}.sl label{display:flex;justify-content:space-between;gap:8px}.sl em{font-style:normal;color:var(--o);font-weight:600}.sl small{color:#5d6472}.knobs{display:block}
+.sl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:2px 0;touch-action:pan-y}
+.sl input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--c) var(--v),#e8e5da var(--v))}
+.sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:#fff;border:4px solid var(--c);box-shadow:0 2px 8px rgba(0,19,45,.3)}
+.sl input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#e8e5da}.sl input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:var(--c)}
+.sl input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--c)}
+.datebtn{width:100%;text-align:left;padding:13px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);color:var(--n);font:600 16px 'DM Sans';cursor:pointer}
+dialog#cal{border:0;border-radius:18px;padding:14px;width:min(380px,94vw);max-height:94vh;color:var(--n)}dialog#cal[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(0,19,45,.6)}
+#months{overflow-y:auto;height:min(400px,50vh);height:min(400px,50dvh);flex:none}#months h3{margin:12px 0 4px;font-size:18px}#calHint{margin:10px 0 0;text-align:center;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.grid span{font-size:12px;color:var(--o)}
+.grid button{aspect-ratio:1;border:0;background:none;font:15px 'DM Sans';color:var(--n);border-radius:50%;cursor:pointer;padding:0}.grid button:disabled{opacity:.25}.grid button.mid{background:#f1e6c8;border-radius:0}.grid button.sel{background:var(--n);color:var(--p)}
+.calfoot{display:flex;gap:10px;padding-top:10px}.calfoot button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--g);background:none;font:600 16px 'DM Sans';color:var(--n)}.calfoot #calDone{background:var(--n);color:var(--p);border-color:var(--n)}
+.idea{padding:12px 0;border-top:1px solid #e5e0d3}.idea strong{display:block;margin-bottom:8px}.idea div{display:flex;gap:16px;align-items:center}.idea button{border:0;border-radius:99px;padding:9px 18px;background:var(--n);color:var(--p);font:600 14px 'DM Sans';cursor:pointer}
+</style></head><body><div class="lab">Passepartout is in beta · <span id="nav"><a href="account">Log in</a> · <a href="account#register">Register</a></span></div>
+<header><h1><a href="./" title="Back to home" style="color:inherit;text-decoration:none">Passepartout</a></h1><p>Your AI travel agent, endlessly optimistic, religiously pragmatic</p>
+<div class="bubble" id="say" role="status">Bonjour! Where shall we go? Turn the dials and I'll adjust how I search.</div><svg id="scene" viewBox="0 0 420 250" role="img" aria-label="Passepartout, a robot travel agent, walking across the globe">
+<g fill="none" stroke="#D5B16C" opacity=".35"><circle cx="210" cy="400" r="200"/><ellipse cx="210" cy="400" rx="200" ry="150"/><ellipse class="mer" cx="210" cy="400" rx="140" ry="200"/><ellipse class="mer two" cx="210" cy="400" rx="60" ry="200"/></g>
+<path class="trail" d="M10 150Q110 40 210 90T410 60" fill="none" stroke="#D5B16C" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g class="plane"><path d="M0 0l22 7-22 7 5-7z" fill="#F7F6F2"/></g>
+<g transform="translate(200 204)"><g id="bot"><g stroke="#00132D" stroke-width="2.5" stroke-linejoin="round">
+<g class="leg a"><path d="M-14-46h10v40h12v8h-22z" fill="#8a7a5a"/></g><g class="leg b"><path d="M6-46h10v40h12v8H6z" fill="#8a7a5a"/></g>
+<path d="M-24-104H24q8 0 6 12l-4 42q-2 10-10 10h-32q-8 0-10-10l-4-42q-2-12 6-12z" fill="#D5B16C"/>
+<path d="M-25-100h21l8 56h-26zM25-100H12l-8 56h18z" fill="#626B3B"/>
+<path d="M4-102l-16-10v20zM4-102l16-10v20z" fill="#8c2f23"/>
+<rect x="-36" y="-160" width="78" height="50" rx="14" fill="#e8dcc0"/><rect x="-26" y="-148" width="64" height="24" rx="8" fill="#00132D"/>
+<g class="eyes" fill="#D5B16C" stroke="none"><circle cx="0" cy="-136" r="5.5"/><circle cx="24" cy="-136" r="5.5"/></g>
+<path d="M-2-118q13 9 28 0" fill="none"/><path d="M-30-160q4-24 34-24t28 20l20 4-2 4h-80z" fill="#00132D"/>
+<path d="M-29-163h60" stroke="#626B3B" stroke-width="6"/><circle cx="-37" cy="-135" r="7" fill="#D5B16C"/>
+<path d="M18-88l28 18" stroke="#D5B16C" stroke-width="10" fill="none"/>
+<g class="case"><path d="M34-68q12-22 24 0" fill="none" stroke="#D5B16C" stroke-width="4"/><path d="M22-68h48l6 36H16z" fill="#8c2f23"/><path d="M19-52h54" stroke="#D5B16C" stroke-width="4"/></g>
+</g></g></g></svg></header>
+<main><form id="f" class="card">
+<div class="chips"><button type="button">London to Dhaka, with a stopover I'd never think of</button><button type="button">Somewhere strange to sleep in Seoul</button><button type="button">Surprise me with winter sun under £500</button><button type="button">12 hours to kill between flights in Doha</button><button type="button">A week in China: what will my phone stop doing?</button></div>
+<textarea id="message" rows="3" required minlength="3" maxlength="800" placeholder="Where to? Ask for flights, hotels or a whole journey" aria-label="Your request"></textarea>
+<p class="lbl">📅 When</p><button type="button" id="dates" class="datebtn">Choose your dates</button><input type="hidden" id="from"><input type="hidden" id="to"><dialog id="cal" aria-label="Choose dates"><div class="seg" id="trip"><button type="button" data-v="2">Return</button><button type="button" data-v="1">One way</button></div><p id="calHint" role="status"></p><div id="months"></div><div class="calfoot"><button type="button" id="calClear">Clear</button><button type="button" id="calDone">Done</button></div></dialog><p class="lbl">💰 Budget for the trip</p><div class="row money"><select id="cur" aria-label="Currency"><option>GBP</option><option>USD</option><option>EUR</option><option>AED</option><option>ZAR</option><option>KRW</option><option>BDT</option></select><input type="number" id="min" min="0" inputmode="numeric" placeholder="From" aria-label="Lowest budget"><input type="number" id="max" min="0" inputmode="numeric" placeholder="To" aria-label="Highest budget"></div>
+<div class="chips" id="bands"><button type="button" data-r="0,500">up to 500</button><button type="button" data-r="500,1500">500 to 1,500</button><button type="button" data-r="1500,4000">1,500 to 4,000</button><button type="button" data-r="4000,">4,000 and up</button></div>
+<input type="hidden" id="budget"><input type="hidden" id="when">
+<div class="knobs"><div class="sl"><label for="ftc"><b>🔍 Fine tooth comb</b> <em id="ftcW"></em></label><input type="range" id="ftc" min="0" max="100" value="50"><small>How closely he checks</small></div><div class="sl"><label for="oob"><b>🎈 Outside the box</b> <em id="oobW"></em></label><input type="range" id="oob" min="0" max="100" value="20"><small>How far he strays</small></div></div><input type="hidden" id="passes" value="4"><div id="passSeg" hidden></div><p>You get 3 free searches.</p><p><label><input type="checkbox" id="agree" required> I have read the <a href="privacy" target="_blank" rel="noopener">privacy notice</a> and understand my request goes to an AI provider.</label></p><div id="human"></div><button id="go">Send Passepartout</button></form>
+<div id="route"><i>1</i><i>2</i><i>3</i><i>4</i></div><div id="status" role="status"></div><section id="out"></section>
+<section class="card"><h2>How he works</h2><p>He starts with the obvious answer. Then you decide how hard he pushes.</p>
+<details open><summary>Fine tooth comb</summary><p>Checks the small print that changes a trip, such as fees, baggage, cancellation terms and awkward connections. Turn it up for closer checking.</p></details>
+<details><summary>Outside the box</summary><p>Looks beyond what you asked for, such as another airport, date, route or way of getting there. Turn it up for bolder ideas.</p></details>
+</section>
+<footer><details style="border:0;padding:4px 0"><summary style="text-decoration:underline;font-weight:400">Please read before you travel</summary><ul>
+<li>Passepartout is in beta and still being built. Expect mistakes and changes.</li>
+<li>Passepartout is an AI. He can be wrong or miss options.</li>
+<li>Prices and availability come from web pages and are not live quotes.</li>
+<li>He does not book or take payment. You book with the provider, on their terms.</li>
+<li>Check visa, entry, health and safety rules with official sources.</li>
+<li>Your request goes to our AI provider to run the search. Leave out names, passport and payment details.</li><li>To count free searches, we set a cookie and keep a scrambled form of your network address.</li></ul></details>
+</footer></main><script>
+const $=id=>document.getElementById(id);
+const words={ftc:['a glance','a proper look','small print','forensic'],oob:['by the book','a nudge','creative','wild card']};
+const lines={ftc:['A quick look it is.','A proper look, then.','I shall read the small print.','Every footnote, mon ami.'],oob:['We stick to your plan.','Perhaps a side door?','Now we are being inventive.','Balloons are not ruled out.']};
+const band=v=>Math.min(3,Math.floor(v/25));
+function say(t){$('say').textContent=t}
+function hop(){const s=$('scene');s.classList.remove('hop');void s.getBoundingClientRect();s.classList.add('hop')}
+function setKnob(k){const e=$(k),v=+e.value;e.style.setProperty('--v',v+'%');e.style.setProperty('--c',`hsl(${v<50?130-v*1.8:40-(v-50)*.7} 60% 42%)`);e.setAttribute('aria-valuetext',words[k][band(v)]);$(k+'W').textContent=words[k][band(v)]}
+for(const k of ['ftc','oob']){$(k).oninput=()=>{setKnob(k);say(lines[k][band(+$(k).value)])};$(k).onchange=hop;setKnob(k)}
+function setPasses(n){$('passes').value=n;[...$('passSeg').children].forEach(b=>{b.classList.toggle('on',b.dataset.v==n);b.setAttribute('aria-pressed',b.dataset.v==n)});document.querySelector('.knobs').classList.toggle('off',n==1);
+  say(['Straight there, no detours.','Once there, then again.','Three rounds. I like your style.','All the way. Impossible? We shall see.'][n-1])}
+[...$('passSeg').children].forEach(b=>b.onclick=()=>{setPasses(+b.dataset.v);hop()});setPasses(4);say('Bonjour! Where shall we go? Turn the dials and tell me your dates.');
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nice=v=>new Date(v+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+let ways=2;
+function paint(){const f=$('from').value,t=$('to').value;
+  [...$('trip').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===ways));
+  $('calHint').textContent=!f?'Tap your departure date':ways===2&&!t?`Departing ${nice(f)}. Now tap your return date`:nice(f)+(t?' to '+nice(t):'');
+  $('dates').textContent=f?nice(f)+(ways===2?(t?' → '+nice(t):' → add return'):' · one way'):'Choose your dates';
+  document.querySelectorAll('#months button').forEach(b=>{const d=b.dataset.d;b.classList.toggle('sel',d===f||d===t);b.classList.toggle('mid',!!(f&&t&&d>f&&d<t))})}
+function buildCal(){const box=$('months'),now=new Date(),today=iso(now);
+  for(let m=0;m<12;m++){const first=new Date(now.getFullYear(),now.getMonth()+m,1),h=document.createElement('h3'),g=document.createElement('div');g.className='grid';
+    h.textContent=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    for(const w of 'MTWTFSS'){const e=document.createElement('span');e.textContent=w;g.append(e)}
+    for(let i=0;i<(first.getDay()+6)%7;i++)g.append(document.createElement('i'));
+    const n=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    for(let day=1;day<=n;day++){const b=document.createElement('button'),d=iso(new Date(first.getFullYear(),first.getMonth(),day));b.type='button';b.textContent=day;b.dataset.d=d;b.setAttribute('aria-label',nice(d));b.disabled=d<today;
+      b.onclick=()=>{const f=$('from').value;if(ways===1||!f||$('to').value||d<f){$('from').value=d;$('to').value=''}else $('to').value=d;paint()};g.append(b)}
+    box.append(h,g)}}
+$('dates').onclick=()=>{if(!$('months').children.length)buildCal();paint();$('cal').showModal()};
+[...$('trip').children].forEach(b=>b.onclick=()=>{ways=+b.dataset.v;if(ways===1)$('to').value='';paint()});
+$('calClear').onclick=()=>{$('from').value=$('to').value='';paint()};$('calDone').onclick=()=>$('cal').close();
+function pick(b){[...$('bands').children].forEach(c=>c.classList.toggle('on',c===b))}
+[...$('bands').children].forEach(b=>b.onclick=()=>{[$('min').value,$('max').value]=b.dataset.r.split(',');pick(b)});
+$('min').oninput=$('max').oninput=()=>pick(null);
+function collect(){const lo=$('min').value,hi=$('max').value;if(lo&&hi&&+lo>+hi){$('min').value=hi;$('max').value=lo}
+  const a=$('min').value,z=$('max').value;$('budget').value=a||z?`${$('cur').value} ${a||0} to ${z||'no upper limit'}`:'';
+  $('when').value=[$('from').value&&'depart '+$('from').value,$('to').value&&'return '+$('to').value].filter(Boolean).join(', ')}
+$('scene').onclick=()=>{hop();say('At your service!')};
+document.querySelectorAll('.chips:not(#bands) button').forEach(b=>b.onclick=()=>{$('message').value=b.textContent;say('An excellent choice.');hop()});
+function mark(n,total){$('route').style.display='flex';[...$('route').children].forEach((d,i)=>{d.style.visibility=i<total?'visible':'hidden';d.className=i+1<n?'done':i+1===n?'now':''})}
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function show(line){const d=JSON.parse(line);
+  if(d.error){$('status').textContent=d.error;return}
+  if(d.status){mark(d.pass,+$('passes').value);say(d.status);$('status').textContent=`Pass ${d.pass} under way…`;return}
+  const a=el('article','');a.className='card';a.append(el('h3',d.name),el('div',d.text));
+  if(d.links.length){const ul=el('ul','');for(const l of d.links){const li=el('li',''),x=el('a',l.title);x.href=l.url;x.target='_blank';x.rel='noopener';li.append(x);ul.append(li)}a.append(ul)}
+  $('out').prepend(a);mark(d.pass+1,+$('passes').value);$('status').textContent='';if(d.pass===+$('passes').value){say('Voilà! Check the details before you book.');hop()}}
+function more(o){const m=document.createElement('details');m.className='more';m.append(el('summary','Details'));
+  for(const [k,v] of Object.entries(o.details||{}))m.append(el('div',k[0].toUpperCase()+k.slice(1)+': '+v));
+  for(const c of o.checks||[])m.append(el('div',c));
+  m.append(el('div','These details come from web pages, so confirm them, and anything missing, with the provider.'));return m}
+const short=o=>[o.price,o.flag].filter(Boolean).join(' · ');
+function keeper(o){const box=el('div','');if(!o.url)return box;const b=el('button','🔖 Save');b.type='button';b.className='save';
+  b.onclick=async()=>{b.disabled=true;const {title,price,url,why,details,checks}=o;
+    const r=await fetch('api/saved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,price:short({price,flag:o.flag}),url,why:why||'',details:details||{},checks:checks||[]})}).catch(()=>null);
+    if(r&&r.ok){b.textContent='Saved ✓';return}b.disabled=false;
+    if(r&&r.status===401){const a=el('a','Log in or register, then press Save again');a.href='account';a.target='_blank';box.querySelector('a')?.remove();box.append(a)}else b.textContent='Could not save, try again'};
+  box.append(b);return box}
+function show(data,asked){const out=$('out');out.textContent='';
+  const link=u=>{if(!/^https:\/\//.test(u||''))return null;const x=el('a','View & book →');x.href=u;x.target='_blank';x.rel='noopener';return x};
+  const card=el('article','');card.className='card';card.append(el('h3',"Here's what I found"));if(asked){const q=el('small','You asked: '+[asked.message,asked.when,asked.budget].filter(Boolean).join(' · '));q.style.display='block';card.append(q)}
+  (data.top||[]).slice(0,3).forEach((o,i)=>{const d=el('div','');d.style.cssText='margin:14px 0;padding-top:12px;border-top:1px solid #e5e0d3';
+    const t=el('strong',`${i+1}. ${o.title||''}`);t.style.display='block';d.append(t);
+    if(o.price)d.append(el('div',short(o)));if(o.why){const w=el('small',o.why);w.style.display='block';d.append(w)}
+    const l=link(o.url);if(l)d.append(l);d.append(keeper(o),more(o));card.append(d)});
+  const rest=(data.others||[]).slice(0,5);
+  if(rest.length){card.append(el('h3','Other options'));const u=el('ul','');for(const o of rest){const li=el('li',[o.title,short(o)].filter(Boolean).join(' · ')+' '),l=link(o.url);if(l)li.append(l);li.append(keeper(o),more(o));u.append(li)}card.append(u)}
+  if(!(data.top||[]).length)card.append(el('p','Nothing I could stand behind. Try other dates or a wider budget.'));
+  const n=el('small','Prices are from web pages, not live quotes. Check before you book.');n.style.display='block';card.append(n);if(data.note){const x=el('small',data.note);x.style.display='block';card.append(x)}out.append(card);suggestions(data,out)}
+function suggestions(data,out){const list=(data.suggest||[]).length?data.suggest:[['Somewhere to stay?','hotels'],['Somewhere good to eat?','restaurants'],['Bags to drop off?','luggage storage near the airport'],['A few hours to kill?','hourly day-use hotels'],['Need local cash?','currency exchange near the airport'],['Staying connected?','travel eSIM']].map(([label,a])=>({label,ask:`${a} for: ${$('message').value}`}));
+  const card=el('article','');card.className='card';card.append(el('h3',"While you're at it"));
+  for(const s of list){const d=el('div','');d.className='idea';d.append(el('strong',s.label));
+    const b=el('button','Ask him');b.type='button';b.onclick=()=>{$('message').value=s.ask;$('min').value=$('max').value=$('budget').value='';[...$('bands').children].forEach(x=>x.classList.remove('on'));$('f').scrollIntoView({behavior:'smooth'});$('status').textContent='Ready when you are. Check the box below and press Send Passepartout.'};
+    const a=el('a','Quick look →');a.href='https://www.google.com/search?q='+encodeURIComponent(s.ask);a.target='_blank';a.rel='noopener';
+    const row=el('div','');row.append(b,a);d.append(row);card.append(d)}
+  const n=el('small','Ask him uses one of your free searches. Quick look opens Google and is free.');n.style.display='block';card.append(n);out.append(card)}
+let stop,token='',widget=null;
+$('f').onsubmit=async e=>{e.preventDefault();collect();$('go').disabled=true;$('out').textContent='';$('status').textContent='He is searching. This can take a minute or two.';$('scene').classList.add('busy');say('Setting off…');$('status').scrollIntoView({behavior:'smooth',block:'center'});let secs=0;const tick=setInterval(()=>{secs+=1;if($('go').disabled&&!$('out').children.length)$('status').textContent=`He is searching. This usually takes a minute or two (${secs}s)`},1000);
+  try{const body={message:$('message').value,budget:$('budget').value,when:$('when').value,ftc:+$('ftc').value,oob:+$('oob').value,passes:+$('passes').value};
+    const r=await fetch('api/plan',{method:'POST',headers:{'Content-Type':'application/json','X-Turnstile':token},body:JSON.stringify(body)});
+    if(r.status===402){const why=await r.json().catch(()=>({}));location.href='join?why='+(String(why.detail).startsWith('Today')?'today':String(why.detail).startsWith('That')?'used':'soon');return}if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(typeof j.detail==='string'?j.detail:'Something went wrong.')}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    const line=t=>{const d=JSON.parse(t);if(d.error)$('status').textContent=d.error;else if(d.status){mark(d.pass,+$('passes').value);say(d.status)}else{clearInterval(tick);show(d.result,body);$('status').textContent='';$('out').scrollIntoView({behavior:'smooth'});say('Voilà!');hop()}};
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const l=buf.split('\n');buf=l.pop();l.filter(Boolean).forEach(line)}
+  }catch(x){$('status').textContent=x.message}finally{clearInterval(tick);$('go').disabled=false;$('scene').classList.remove('busy');if(widget!==null){turnstile.reset(widget);token=''}}};
+fetch('api/saved').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const n=$('nav');n.textContent='';const s=el('a','Your saved places');s.href='account';const o=el('a','Log out');o.href='#';o.onclick=async e=>{e.preventDefault();await fetch('api/account/logout',{method:'POST'});location.reload()};n.append(s,' · ',o);if(d.name){const w=el('p',`Welcome, ${d.name}`);w.style.cssText='font-weight:600;color:var(--p)';document.querySelector('header h1').after(w);say(`Bonjour, ${d.name}! Where shall we go?`)}}).catch(()=>{});
+fetch('api/config').then(r=>r.json()).then(c=>{if(!c.sitekey)return;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ready';
+  window.ready=()=>{widget=turnstile.render('#human',{sitekey:c.sitekey,callback:t=>token=t,'expired-callback':()=>token=''})};document.head.append(s)}).catch(()=>{});
+</script></body></html>
