@@ -70,6 +70,55 @@ class Recovery(unittest.TestCase):
         self.assertEqual(reply.status_code, 401, reply.text)
         self.assertEqual(accounts.bookmarks(email), [])
 
+    def test_a_request_overtaken_by_a_new_account_or_password_is_refused(self):
+        """Nothing of the later account may be read or changed with the earlier session."""
+        from unittest.mock import patch
+
+        from fastapi.testclient import TestClient
+
+        import app
+
+        real = accounts.as_member
+        client = TestClient(app.app, base_url="http://127.0.0.1")
+        routes = [
+            ("GET", "/api/saved", None),
+            ("POST", "/api/saved", {"title": "late", "url": "https://example.test"}),
+            ("DELETE", "/api/saved/{number}", None),
+            ("POST", "/api/account/name", {"name": "late"}),
+            ("DELETE", "/api/account", None),
+        ]
+
+        def replaced(email):
+            accounts.close(email)
+            new_account(email)
+
+        def password_reset(email):
+            self.assertTrue(accounts.reset(accounts.issue(email, "reset", 1), "another-password"))
+
+        for change in (replaced, password_reset):
+            for i, (method, path, body) in enumerate(routes):
+                with self.subTest(change=change.__name__, method=method, path=path):
+                    email = f"{change.__name__}{i}@example.test"
+                    session, after = new_account(email), []
+
+                    def overtaken(token, change=change, email=email, after=after):
+                        change(email)
+                        accounts.save(email, {"title": "new-owner-marker"})
+                        after.extend([accounts.name_of(email), accounts.bookmarks(email)])
+                        return real(token)
+
+                    client.cookies.clear()
+                    client.cookies.set("ppa", session)
+                    # the number the later account's marker is about to get
+                    number = quota.db.execute(
+                        "select coalesce(max(id), 0) + 1 from saved"
+                    ).fetchone()
+                    with patch.object(accounts, "as_member", overtaken):
+                        reply = client.request(method, path.format(number=number[0]), json=body)
+                    self.assertEqual(reply.status_code, 401, reply.text)
+                    self.assertNotIn("new-owner-marker", reply.text)
+                    self.assertEqual([accounts.name_of(email), accounts.bookmarks(email)], after)
+
 
 if __name__ == "__main__":
     unittest.main()
