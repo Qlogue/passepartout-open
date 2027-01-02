@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
 
 from ..domain.schemas import Bookmark, Email, Login, Name, Proof, SignIn
 from ..infrastructure import accounts, mail
@@ -81,11 +82,12 @@ async def register(details: Login, request: Request, response: Response, jobs: B
 async def login(details: SignIn, request: Request, response: Response):
     email = accounts.find(details.who.strip().lower())
     await gate(request, email)
-    if not accounts.matches(email, details.password) or not accounts.verified(email):
+    token = await run_in_threadpool(accounts.authenticate, email, details.password)
+    if token is None:
         raise HTTPException(
             400, "Those log-in details do not match or the account is not verified."
         )
-    return signed_in(response, accounts.start(email))
+    return signed_in(response, token)
 
 
 @router.post("/api/account/forgot")

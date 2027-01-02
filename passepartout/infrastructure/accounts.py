@@ -48,6 +48,14 @@ def start(email):
     return token
 
 
+def authenticate(email: str, password: str) -> str | None:
+    """Validate credentials and issue a session atomically with password reset."""
+    with transaction():
+        if not matches(email, password) or not verified(email):
+            return None
+        return start(email)
+
+
 def register(email: str, password: str, name: str = "", username: str = "") -> bool:
     """Create an unverified account; no authenticated session is issued."""
     salt = secrets.token_bytes(16)
