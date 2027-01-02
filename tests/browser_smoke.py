@@ -57,6 +57,7 @@ def local_server():
 
 def run_viewport(browser, base: str, width: int, height: int) -> None:
     page = browser.new_page(viewport={"width": width, "height": height})
+    page.set_default_timeout(10000)
     errors = []
     external = []
     failures = []
@@ -86,12 +87,16 @@ def run_viewport(browser, base: str, width: int, height: int) -> None:
             ("/join", "#j"),
             ("/privacy", "h1"),
         ):
-            response = page.goto(base + path, wait_until="networkidle")
+            response = page.goto(base + path, wait_until="domcontentloaded")
             assert response and response.status == 200, path
+            page.locator(selector).wait_for(state="visible")
             assert page.locator(selector).count() == 1, path
-            assert page.locator('a[href="/license"]').is_visible(), path
-            assert page.locator('a[href="/source"]').is_visible(), path
-        page.goto(base + "/", wait_until="networkidle")
+            page.locator('a[href="/license"]').wait_for(state="visible")
+            page.locator('a[href="/source"]').wait_for(state="visible")
+            print(f"{width}x{height}: {path} page loaded", flush=True)
+        page.goto(base + "/", wait_until="domcontentloaded")
+        # Exercise actual JS event handlers rather than idle-network timing;
+        # the application intentionally updates state asynchronously.
         page.locator("#dates").click()
         assert page.locator("#cal").is_visible()
         page.locator("#calDone").click()
@@ -100,7 +105,7 @@ def run_viewport(browser, base: str, width: int, height: int) -> None:
         page.locator("#agree").check()
         page.locator("#go").click()
         page.wait_for_url("**/join?why=soon")
-        page.goto(base + "/account#register", wait_until="networkidle")
+        page.goto(base + "/account#register", wait_until="domcontentloaded")
         for field, value in {
             "#name": "Synthetic",
             "#user": "example",
@@ -118,6 +123,12 @@ def run_viewport(browser, base: str, width: int, height: int) -> None:
         print(
             f"Browser PASS {width}x{height}: 4 pages, source notices, calendar, disabled search and registration, no JavaScript errors or external requests"
         )
+    except Exception:
+        print(
+            f"Browser smoke failed at {page.url}; javascript={errors}; unexpected_http={failures}; external={external}",
+            flush=True,
+        )
+        raise
     finally:
         page.close()
 
