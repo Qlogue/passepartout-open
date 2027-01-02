@@ -1,0 +1,220 @@
+details {
+  border-top: 1px solid #e4e1d5;
+  padding: 12px 0;
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+footer {
+  font-size: 13px;
+  color: var(--o);
+  padding-top: 8px;
+}
+footer img {
+  height: 30px;
+  display: block;
+  margin: 12px 0 0 auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+.leg {
+  transform-origin: 0 -46px;
+  animation: step 1s ease-in-out infinite alternate;
+}
+.leg.b {
+  animation-delay: -1s;
+}
+@keyframes step {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-14deg);
+  }
+}
+#bot {
+  animation: bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  to {
+    translate: 0 -4px;
+  }
+}
+.eyes {
+  animation: blink 4s infinite;
+  transform-origin: 12px -136px;
+}
+@keyframes blink {
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+.busy .leg {
+  animation-duration: 0.35s;
+}
+.hop #bot {
+  animation: hop 0.5s;
+}
+@keyframes hop {
+  50% {
+    translate: 0 -26px;
+  }
+}
+.trail {
+  animation: dash 2s linear infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.plane {
+  offset-path: path("M10 150Q110 40 210 90T410 60");
+  offset-rotate: auto;
+  animation: fly 9s linear infinite;
+}
+@keyframes fly {
+  to {
+    offset-distance: 100%;
+  }
+}
+.mer {
+  animation: spin 8s ease-in-out infinite alternate;
+  transform-origin: 210px 400px;
+}
+.two {
+  animation-delay: -4s;
+}
+@keyframes spin {
+  to {
+    transform: scaleX(0.15);
+  }
+}
+
+input[type="email"],
+input[type="date"],
+input[type="number"],
+select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 11px;
+  border: 1px solid #cfccc0;
+  border-radius: 12px;
+  background: var(--p);
+  color: var(--n);
+}
+.row label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--o);
+}
+.money select {
+  width: 92px;
+  flex: none;
+}
+#bands {
+  margin-top: 10px;
+}
+.chips button.on,
+.seg button.on {
+  background: var(--n);
+  color: var(--p);
+  border-color: var(--n);
+}
+.lbl {
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.seg {
+  display: flex;
+  gap: 8px;
+}
+.seg button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--g);
+  border-radius: 12px;
+  background: none;
+  font: 600 16px "DM Sans";
+  color: var(--n);
+  cursor: pointer;
+}
+.knobs {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+.knobbox {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+}
+.knobbox em {
+  display: block;
+  font-style: normal;
+  font-weight: 600;
+}
+.knobbox small {
+  color: #5d6472;
+}
+.knob {
+  --v: 0;
+  --c: #3f8a4f;
+  width: 124px;
+  height: 124px;
+  margin: 8px auto;
+  border-radius: 50%;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  background: conic-gradient(
+    from 225deg,
+    var(--c) calc(var(--v) * 2.7deg),
+    #e8e5da 0 270deg,
+    transparent 0
+  );
+}
+.knob::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 19, 45, 0.2);
+}
+.knob i {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  rotate: calc(var(--v) * 2.7deg - 135deg);
+}
+.knob i::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 18px;
+  width: 8px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--c);
+}
+.knob span {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  padding-top: 18px;
+  font: 600 22px "DM Sans";
+}
+.off {
+  opacity: 0.35;
+  pointer-events: none;
+}

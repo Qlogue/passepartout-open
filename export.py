@@ -1,5 +1,6 @@
 """Print the sign-up list as CSV. Run on the server: python export.py"""
-import free
+
+from passepartout.infrastructure import quota as free
 
 print("email,signed_up,wants_pricing")
 for email, day, pricing in free.db.execute("select email, day, pricing from signups order by day"):

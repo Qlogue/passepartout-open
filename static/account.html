@@ -1,110 +1,141 @@
-<!doctype html><html lang="en"><head><script>document.write('<base href="'+(location.pathname.startsWith('/passepartout')?'/passepartout/':'/')+'">')</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your account · Passepartout</title><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet"><style>
-:root{--n:#00132D;--o:#626B3B;--p:#F7F6F2;--g:#D5B16C}
-*{box-sizing:border-box}body{margin:0;background:var(--p);color:var(--n);font:16px/1.55 'DM Sans',sans-serif}
-h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400;margin:0}
-.lab{background:var(--g);text-align:center;font-size:13px;font-weight:600;padding:7px 12px}
-header{background:var(--n);color:var(--p);padding:22px 18px 0;text-align:center;overflow:hidden}
-header h1{font-size:46px;line-height:1.1}header p{margin:4px 0;color:var(--g)}
-.bubble{display:inline-block;background:var(--p);color:var(--n);border-radius:16px;padding:10px 14px;margin-top:10px;max-width:340px;min-height:50px}
-#scene{display:block;width:100%;max-width:640px;margin:auto;height:230px;cursor:pointer}
-main{max-width:640px;margin:auto;padding:18px}
-.card{background:#fff;border:1px solid #e4e1d5;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 8px 28px rgba(0,19,45,.07)}
-textarea,input[type=text]{width:100%;font:inherit;padding:12px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);color:var(--n)}
-.row{display:flex;gap:10px;margin-top:10px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.chips button{border:1px solid var(--g);background:none;border-radius:99px;padding:5px 12px;font:13px 'DM Sans';color:var(--n);cursor:pointer}
-.dial{margin-top:18px}.dial label{display:flex;justify-content:space-between;font-weight:600}.dial label span{color:var(--o);font-weight:400}
-.dial small{color:#5d6472}input[type=range]{width:100%;height:30px;accent-color:var(--g)}input:disabled{opacity:.35}
-#go{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;background:var(--n);color:var(--p);font:600 17px 'DM Sans';cursor:pointer}#go:disabled{opacity:.55}
-:focus-visible{outline:3px solid var(--g);outline-offset:2px}
-#route{display:none;justify-content:space-between;margin:4px 8px 16px;border-top:3px dotted var(--g)}
-#route i{width:28px;height:28px;margin-top:-16px;border-radius:50%;background:#fff;border:2px solid var(--g);font:600 13px/24px 'DM Sans';text-align:center}
-#route i.done{background:var(--g)}#route i.now{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(213,177,108,.3)}}
-#status{text-align:center;color:var(--o);margin-bottom:12px}
-article h3{font-size:20px;margin-bottom:6px}article div{white-space:pre-wrap;overflow-wrap:anywhere}a{color:var(--n)}
-details{border-top:1px solid #e4e1d5;padding:12px 0}summary{font-weight:600;cursor:pointer}
-footer{font-size:13px;color:var(--o);padding-top:8px}footer img{height:30px;display:block;margin:12px 0 0 auto}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-
-.leg{transform-origin:0 -46px;animation:step 1s ease-in-out infinite alternate}.leg.b{animation-delay:-1s}
-@keyframes step{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
-#bot{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{translate:0 -4px}}
-.eyes{animation:blink 4s infinite;transform-origin:12px -136px}@keyframes blink{96%{transform:scaleY(.1)}}
-.busy .leg{animation-duration:.35s}.hop #bot{animation:hop .5s}@keyframes hop{50%{translate:0 -26px}}
-.trail{animation:dash 2s linear infinite}@keyframes dash{to{stroke-dashoffset:-48}}
-.plane{offset-path:path('M10 150Q110 40 210 90T410 60');offset-rotate:auto;animation:fly 9s linear infinite}@keyframes fly{to{offset-distance:100%}}
-.mer{animation:spin 8s ease-in-out infinite alternate;transform-origin:210px 400px}.two{animation-delay:-4s}@keyframes spin{to{transform:scaleX(.15)}}
-
-input[type=email],input[type=date],input[type=number],select{width:100%;min-width:0;font:inherit;padding:11px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);color:var(--n)}
-.row label{flex:1;min-width:0;font-size:13px;color:var(--o)}.money select{width:92px;flex:none}#bands{margin-top:10px}
-.chips button.on,.seg button.on{background:var(--n);color:var(--p);border-color:var(--n)}
-.lbl{font-weight:600;margin:18px 0 6px}.seg{display:flex;gap:8px}.seg button{flex:1;padding:10px;border:1px solid var(--g);border-radius:12px;background:none;font:600 16px 'DM Sans';color:var(--n);cursor:pointer}
-.knobs{display:flex;gap:12px;margin-top:22px}.knobbox{flex:1;text-align:center;font-size:14px}.knobbox em{display:block;font-style:normal;font-weight:600}.knobbox small{color:#5d6472}
-.knob{--v:0;--c:#3f8a4f;width:124px;height:124px;margin:8px auto;border-radius:50%;position:relative;cursor:grab;touch-action:none;
-background:conic-gradient(from 225deg,var(--c) calc(var(--v)*2.7deg),#e8e5da 0 270deg,transparent 0)}
-.knob::after{content:'';position:absolute;inset:13px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,19,45,.2)}
-.knob i{position:absolute;inset:0;z-index:2;rotate:calc(var(--v)*2.7deg - 135deg)}.knob i::before{content:'';position:absolute;left:calc(50% - 4px);top:18px;width:8px;height:22px;border-radius:4px;background:var(--c)}
-.knob span{position:absolute;inset:0;z-index:1;display:grid;place-content:center;padding-top:18px;font:600 22px 'DM Sans'}
-.off{opacity:.35;pointer-events:none}
-.link{border:0;background:none;padding:0;font:inherit;text-decoration:underline;color:var(--n);cursor:pointer}
-</style></head><body>
-<div class="lab">Passepartout is in beta</div>
-<header style="padding-bottom:22px"><h1><a href="./" title="Back to home" style="color:inherit;text-decoration:none">Passepartout</a></h1><p>Endlessly optimistic, religiously pragmatic</p></header>
-<main><form id="a" class="card"><h2>Log in</h2><p id="blurb" hidden>Save the places and journeys you like, and come back to them.</p>
-<input type="text" id="name" maxlength="40" autocomplete="given-name" placeholder="Your name" aria-label="Your name" style="margin-bottom:10px">
-<input type="text" id="user" maxlength="254" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" style="margin-bottom:10px">
-<input type="email" id="email" maxlength="254" autocomplete="email" placeholder="Email address" aria-label="Email address">
-<input type="password" id="pw" minlength="8" maxlength="200" aria-label="Password" style="width:100%;font:inherit;padding:11px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);margin-top:10px">
-<input type="password" id="pw2" minlength="8" maxlength="200" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password" style="width:100%;font:inherit;padding:11px;border:1px solid #cfccc0;border-radius:12px;background:var(--p);margin-top:10px">
-<p id="showRow"><label><input type="checkbox" id="show"> Show password</label></p>
-<p id="agreeRow"><label><input type="checkbox" id="agree"> I agree to the <a href="privacy" target="_blank" rel="noopener">privacy notice</a>, including how my data is stored and used.</label></p>
-<div id="human"></div><button id="go">Log in</button><p id="status" role="status"></p>
-<p id="forgotRow" hidden><button type="button" class="link" id="forgot">Forgotten your password?</button></p>
-<p><span id="ask">Don't have an account? </span><button type="button" class="link" id="swap">Register</button></p></form>
-<section id="mine" class="card" hidden><h2 id="hello">Your saved places</h2><p id="me"></p><form id="who" hidden><input type="text" id="newname" maxlength="40" placeholder="What should he call you?" aria-label="Your first name"><button class="link">Save name</button></form><div id="list"></div>
-<p><button type="button" class="link" id="out">Log out</button> · <button type="button" class="link" id="bye">Delete my account</button></p></section>
-<p><a href="./">← Back to Passepartout</a></p></main><script>
-const $=id=>document.getElementById(id);let token='',widget=null,mode='login';
-const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
-async function load(){const r=await fetch('api/saved');$('a').hidden=r.ok;$('mine').hidden=!r.ok;if(!r.ok)return;const d=await r.json();$('me').textContent=d.email;$('hello').textContent=d.name?`Welcome, ${d.name}`:'Your saved places';$('who').hidden=!!d.name;$('list').textContent='';
-  if(!d.saved.length)$('list').append(el('p','Nothing saved yet. Press Save under any result.'));
-  for(const o of d.saved){const box=el('div','');box.style.cssText='border-top:1px solid #e5e0d3;padding:12px 0';box.append(el('strong',o.title),el('div',o.price));
-    if(/^https:\/\//.test(o.url)){const l=el('a','View & book →');l.href=o.url;l.target='_blank';l.rel='noopener';box.append(l)}
-    const m=el('details','');m.append(el('summary','Details'));if(o.why)m.append(el('div',o.why));for(const [k,v] of Object.entries(o.details||{}))m.append(el('div',k+': '+v));for(const c of o.checks||[])m.append(el('div',c));
-    const x=el('button','Remove');x.type='button';x.className='link';x.onclick=async()=>{await fetch('api/saved/'+o.id,{method:'DELETE'});load()};box.append(m,x);$('list').append(box)}}
-let mail=false,linkToken='';
-const TITLES={register:['Register','Register'],login:['Log in','Log in'],forgot:['Reset your password','Send me a link'],confirm:['Confirm your email','Confirm'],reset:['Choose a new password','Save password']};
-function field(id,on){$(id).hidden=!on;$(id).required=on}
-function setMode(m){mode=m;const [h,g]=TITLES[m];$('a').querySelector('h2').textContent=h;$('go').textContent=g;const reg=m==='register';
-  field('name',reg);field('user',reg||m==='login');field('email',reg||m==='forgot');field('pw',m!=='forgot');field('pw2',reg||m==='reset');
-  $('user').placeholder=reg?'Username':'Username or email';$('user').setAttribute('aria-label',$('user').placeholder);
-  $('pw').placeholder=reg?'Password, 8 characters or more':m==='reset'?'New password, 8 characters or more':'Password';
-  $('pw').autocomplete=m==='login'||m==='confirm'?'current-password':'new-password';
-  $('blurb').hidden=!reg;$('agreeRow').hidden=!reg;$('agree').required=reg;$('showRow').hidden=m==='forgot';
-  $('ask').textContent=m==='login'?"Don't have an account? ":reg?'Already have an account? ':'';
-  $('swap').textContent=m==='login'?'Register':reg?'Log in':'Back to log in';
-  $('forgotRow').hidden=!(mail&&(m==='login'||m==='confirm'));$('human').hidden=m==='confirm'||m==='reset';$('status').textContent=''}
-$('swap').onclick=()=>setMode(mode==='login'?'register':'login');
-$('forgot').onclick=()=>setMode('forgot');
-$('show').onchange=()=>{$('pw').type=$('pw2').type=$('show').checked?'text':'password'};
-$('a').onsubmit=async e=>{e.preventDefault();$('status').textContent='';
-  if((mode==='register'||mode==='reset')&&$('pw').value!==$('pw2').value){$('status').textContent='The two passwords do not match.';return}
-  if(mode==='register'&&!/^[A-Za-z0-9._-]{3,30}$/.test($('user').value.trim())){$('status').textContent='Username: 3 to 30 letters, numbers, dots, dashes or underscores, with no spaces.';return}
-  $('go').disabled=true;const password=$('pw').value;
-  const body=mode==='forgot'?{email:$('email').value.trim()}:mode==='confirm'||mode==='reset'?{token:linkToken,password}:mode==='login'?{who:$('user').value.trim(),password}
-    :{name:$('name').value.trim(),username:$('user').value.trim(),email:$('email').value.trim(),password,confirm:$('pw2').value,agree:$('agree').checked};
-  try{const r=await fetch('api/account/'+mode,{method:'POST',headers:{'Content-Type':'application/json','X-Turnstile':token},body:JSON.stringify(body)});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Please check what you typed.');
-    if(d.message)$('status').textContent=d.message;else location.href='./'}
-  catch(x){$('status').textContent=x.message}finally{$('go').disabled=false;if(widget!==null){turnstile.reset(widget);token=''}}};
-$('who').onsubmit=async e=>{e.preventDefault();await fetch('api/account/name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('newname').value})});load()};
-$('out').onclick=async()=>{await fetch('api/account/logout',{method:'POST'});load()};
-$('bye').onclick=async()=>{if(confirm('Delete your account and everything saved in it?')){await fetch('api/account',{method:'DELETE'});load()}};
-fetch('api/config').then(r=>r.json()).then(c=>{mail=c.mail;$('forgotRow').hidden=!(mail&&(mode==='login'||mode==='confirm'));if(!c.sitekey)return;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ready';
-  window.ready=()=>{widget=turnstile.render('#human',{sitekey:c.sitekey,callback:t=>token=t,'expired-callback':()=>token=''})};document.head.append(s)}).catch(()=>{});
-window.onhashchange=()=>location.reload();
-const [kind,value]=location.hash.slice(1).split('=');
-if((kind==='confirm'||kind==='reset')&&value){linkToken=value;setMode(kind)}else{setMode(kind==='register'?'register':'login');load()}
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Your account · Passepartout</title>
+    <link rel="stylesheet" href="/static/css/shared.css" />
+    <link rel="stylesheet" href="/static/css/account.css" />
+  </head>
+  <body>
+    <div class="lab">Passepartout is in beta</div>
+    <header style="padding-bottom: 22px">
+      <h1>
+        <a
+          href="./"
+          title="Back to home"
+          style="color: inherit; text-decoration: none"
+          >Passepartout</a
+        >
+      </h1>
+      <p>Endlessly optimistic, religiously pragmatic</p>
+    </header>
+    <main>
+      <form id="a" class="card">
+        <h2>Log in</h2>
+        <p id="blurb" hidden>
+          Save the places and journeys you like, and come back to them.
+        </p>
+        <input
+          type="text"
+          id="name"
+          maxlength="40"
+          autocomplete="given-name"
+          placeholder="Your name"
+          aria-label="Your name"
+          style="margin-bottom: 10px"
+        />
+        <input
+          type="text"
+          id="user"
+          maxlength="254"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          autocomplete="username"
+          style="margin-bottom: 10px"
+        />
+        <input
+          type="email"
+          id="email"
+          maxlength="254"
+          autocomplete="email"
+          placeholder="Email address"
+          aria-label="Email address"
+        />
+        <input
+          type="password"
+          id="pw"
+          minlength="8"
+          maxlength="200"
+          aria-label="Password"
+          style="
+            width: 100%;
+            font: inherit;
+            padding: 11px;
+            border: 1px solid #cfccc0;
+            border-radius: 12px;
+            background: var(--p);
+            margin-top: 10px;
+          "
+        />
+        <input
+          type="password"
+          id="pw2"
+          minlength="8"
+          maxlength="200"
+          autocomplete="new-password"
+          placeholder="Confirm password"
+          aria-label="Confirm password"
+          style="
+            width: 100%;
+            font: inherit;
+            padding: 11px;
+            border: 1px solid #cfccc0;
+            border-radius: 12px;
+            background: var(--p);
+            margin-top: 10px;
+          "
+        />
+        <p id="showRow">
+          <label><input type="checkbox" id="show" /> Show password</label>
+        </p>
+        <p id="agreeRow">
+          <label
+            ><input type="checkbox" id="agree" /> I agree to the
+            <a href="privacy" target="_blank" rel="noopener">privacy notice</a>,
+            including how my data is stored and used.</label
+          >
+        </p>
+        <div id="human"></div>
+        <button id="go">Log in</button>
+        <p id="status" role="status"></p>
+        <p id="forgotRow" hidden>
+          <button type="button" class="link" id="forgot">
+            Forgotten your password?
+          </button>
+        </p>
+        <p>
+          <span id="ask">Don't have an account? </span
+          ><button type="button" class="link" id="swap">Register</button>
+        </p>
+      </form>
+      <section id="mine" class="card" hidden>
+        <h2 id="hello">Your saved places</h2>
+        <p id="me"></p>
+        <form id="who" hidden>
+          <input
+            type="text"
+            id="newname"
+            maxlength="40"
+            placeholder="What should he call you?"
+            aria-label="Your first name"
+          /><button class="link">Save name</button>
+        </form>
+        <div id="list"></div>
+        <p>
+          <button type="button" class="link" id="out">Log out</button> ·
+          <button type="button" class="link" id="bye">Delete my account</button>
+        </p>
+      </section>
+      <p><a href="./">← Back to Passepartout</a></p>
+      <p class="legal-notice">
+        Reference software, modified 2 January 2027. There is no warranty, to
+        the extent permitted by law. Licensed under
+        <a href="/license">GNU AGPL v3.0</a>;
+        <a href="/source">view or obtain source code</a>.
+      </p>
+    </main>
+    <script src="/static/js/account.js"></script>
+  </body>
+</html>
