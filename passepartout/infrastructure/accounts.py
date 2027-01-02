@@ -5,6 +5,7 @@ import hmac
 import json
 import secrets
 import time
+from contextlib import contextmanager
 
 from .quota import db, transaction
 
@@ -176,6 +177,13 @@ def who(token):
         (digest(token), time.time()),
     ).fetchone()
     return row[0] if row else None
+
+
+@contextmanager
+def as_member(token):
+    """The signed-in email, or None. Writes made inside cannot outlive a reset or deletion."""
+    with transaction():
+        yield who(token)
 
 
 def name_of(email):

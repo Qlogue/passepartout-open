@@ -34,6 +34,7 @@ jobs:
           python -m tests.test_auth_race
           python -m tests.test_api_contract
           python -m tests.test_concurrency
+          python -m tests.test_recovery
 
   browser:
     runs-on: ubuntu-latest

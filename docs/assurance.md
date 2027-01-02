@@ -5,7 +5,7 @@ data and mocked providers. Passing these checks is evidence of specific tested
 properties, not exhaustive security, model validity, legal compliance or
 production readiness.
 
-Run the six isolated test groups following dependency installation:
+Run the seven isolated test groups following dependency installation:
 
 ```sh
 python -m pip install --no-deps -r requirements-dev.txt
@@ -18,6 +18,7 @@ python -m tests.test_mail
 python -m tests.test_auth_race
 python -m tests.test_api_contract
 python -m tests.test_concurrency
+python -m tests.test_recovery
 ```
 
 | Control | Evidence |
@@ -28,6 +29,7 @@ python -m tests.test_concurrency
 | Concurrent credential and session lifecycle invariants | tests.test_auth_race |
 | Negative search, malformed input, request size, missing configuration, concurrent quota and page contracts | tests.test_api_contract |
 | Concurrent requests never return another account's rows | tests.test_concurrency |
+| A failed commit recovers, and an overtaken session cannot read or change a later account | tests.test_recovery |
 | Reproducible dependency selection, Python lint/format and browser JavaScript syntax | checks workflow |
 
 ## Optional browser smoke

@@ -61,14 +61,18 @@ db = LockedConnection(db)
 @contextmanager
 def transaction():
     with _lock:
+        if db.connection.in_transaction:  # only this thread can be here: join its transaction
+            yield
+            return
         db.execute("BEGIN IMMEDIATE")
         try:
             yield
-        except BaseException:
-            db.execute("ROLLBACK")
-            raise
-        else:
             db.execute("COMMIT")
+        except BaseException:
+            # A failed COMMIT leaves the transaction open; close it or every later one fails.
+            if db.connection.in_transaction:
+                db.execute("ROLLBACK")
+            raise
 
 
 def join(email, pricing=False):

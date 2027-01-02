@@ -1,5 +1,7 @@
 """Account and bookmark routes; persistence and mail delivery remain separate adapters."""
 
+from contextlib import contextmanager
+
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
@@ -7,17 +9,20 @@ from starlette.concurrency import run_in_threadpool
 from ..domain.schemas import Bookmark, Email, Login, Name, Proof, SignIn
 from ..infrastructure import accounts, mail
 from ..infrastructure import quota as free
+from ..infrastructure.quota import transaction
 from ..services.rate_limit import ACCOUNT_TRIES, limit
 from .pages import STATIC
 
 router = APIRouter()
 
 
+@contextmanager
 def member(request):
-    email = accounts.who(request.cookies.get("ppa", ""))
-    if not email:
-        raise HTTPException(401, "Please log in.")
-    return email
+    """The member's email. The session check and the work inside are one transaction."""
+    with accounts.as_member(request.cookies.get("ppa", "")) as email:
+        if not email:
+            raise HTTPException(401, "Please log in.")
+        yield email
 
 
 @router.get("/account")
@@ -71,10 +76,11 @@ async def register(details: Login, request: Request, response: Response, jobs: B
         )
     if accounts.taken(details.username):
         raise HTTPException(400, "That username is taken. Please try another.")
-    created = accounts.register(email, details.password, details.name.strip(), details.username)
-    if not created:
-        raise HTTPException(400, "We could not create that account. Please try again.")
-    send_confirmation(jobs, email)
+    with transaction():  # no deletion between making the account and issuing its link
+        created = accounts.register(email, details.password, details.name.strip(), details.username)
+        if not created:
+            raise HTTPException(400, "We could not create that account. Please try again.")
+        send_confirmation(jobs, email)
     return {"message": "Account created. Open the confirmation email before logging in."}
 
 
@@ -96,15 +102,16 @@ async def forgot(details: Email, request: Request, jobs: BackgroundTasks):
     await gate(request, email)
     if not mail.enabled():
         raise HTTPException(503, "Password reset is not available yet.")
-    if accounts.exists(email):
-        link = mail.link("reset", accounts.issue(email, "reset", 1))
-        jobs.add_task(
-            mail.send,
-            email,
-            "Reset your Passepartout password",
-            f"Open this link within one hour to choose a new password:\n\n{link}\n\n"
-            "If you did not ask for this, ignore this email.",
-        )
+    with transaction():  # the account cannot be deleted between finding it and issuing its link
+        if accounts.exists(email):
+            link = mail.link("reset", accounts.issue(email, "reset", 1))
+            jobs.add_task(
+                mail.send,
+                email,
+                "Reset your Passepartout password",
+                f"Open this link within one hour to choose a new password:\n\n{link}\n\n"
+                "If you did not ask for this, ignore this email.",
+            )
     return {"message": "If that email has an account, a reset link is on its way."}
 
 
@@ -145,36 +152,41 @@ def logout(request: Request, response: Response):
 
 @router.delete("/api/account")
 def close_account(request: Request, response: Response):
-    accounts.close(member(request))
+    with member(request) as email:
+        accounts.close(email)
     response.delete_cookie("ppa")
     return {"ok": True}
 
 
 @router.get("/api/saved")
 def saved(request: Request, response: Response):
-    email = member(request)
     token = request.cookies.get("ppa", "")
-    accounts.renew(token)  # stay logged in while they keep visiting
-    signed_in(response, token)
-    return {"email": email, "name": accounts.name_of(email), "saved": accounts.bookmarks(email)}
+    with member(request) as email:
+        accounts.renew(token)  # stay logged in while they keep visiting
+        signed_in(response, token)
+        return {"email": email, "name": accounts.name_of(email), "saved": accounts.bookmarks(email)}
 
 
 @router.post("/api/account/name")
 def set_name(details: Name, request: Request):
     if not details.name.strip():
         raise HTTPException(400, "Please enter a name.")
-    accounts.rename(member(request), details.name.strip())
+    with member(request) as email:
+        accounts.rename(email, details.name.strip())
     return {"ok": True}
 
 
 @router.post("/api/saved")
 def save(item: Bookmark, request: Request):
-    if not accounts.save(member(request), item.model_dump()):
+    with member(request) as email:
+        added = accounts.save(email, item.model_dump())
+    if not added:
         raise HTTPException(400, "Your list is full. Remove something first.")
     return {"ok": True}
 
 
 @router.delete("/api/saved/{number}")
 def unsave(number: int, request: Request):
-    accounts.forget(member(request), number)
+    with member(request) as email:
+        accounts.forget(email, number)
     return {"ok": True}
