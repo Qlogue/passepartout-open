@@ -1,5 +1,7 @@
 """Account and bookmark routes; persistence and mail delivery remain separate adapters."""
 
+from contextlib import contextmanager
+
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
@@ -18,6 +20,15 @@ def member(request):
     if not email:
         raise HTTPException(401, "Please log in.")
     return email
+
+
+@contextmanager
+def writing(request):
+    """Check the session and write in one transaction."""
+    with accounts.as_member(request.cookies.get("ppa", "")) as email:
+        if not email:
+            raise HTTPException(401, "Please log in.")
+        yield email
 
 
 @router.get("/account")
@@ -145,7 +156,8 @@ def logout(request: Request, response: Response):
 
 @router.delete("/api/account")
 def close_account(request: Request, response: Response):
-    accounts.close(member(request))
+    with writing(request) as email:
+        accounts.close(email)
     response.delete_cookie("ppa")
     return {"ok": True}
 
@@ -163,18 +175,22 @@ def saved(request: Request, response: Response):
 def set_name(details: Name, request: Request):
     if not details.name.strip():
         raise HTTPException(400, "Please enter a name.")
-    accounts.rename(member(request), details.name.strip())
+    with writing(request) as email:
+        accounts.rename(email, details.name.strip())
     return {"ok": True}
 
 
 @router.post("/api/saved")
 def save(item: Bookmark, request: Request):
-    if not accounts.save(member(request), item.model_dump()):
+    with writing(request) as email:
+        added = accounts.save(email, item.model_dump())
+    if not added:
         raise HTTPException(400, "Your list is full. Remove something first.")
     return {"ok": True}
 
 
 @router.delete("/api/saved/{number}")
 def unsave(number: int, request: Request):
-    accounts.forget(member(request), number)
+    with writing(request) as email:
+        accounts.forget(email, number)
     return {"ok": True}
