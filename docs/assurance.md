@@ -26,6 +26,14 @@ python -m tests.test_api_contract
 | Negative search, malformed input, request size, missing configuration, concurrent quota and page contracts | tests.test_api_contract |
 | Reproducible dependency selection, Python lint/format and browser JavaScript syntax | checks workflow |
 
+## Optional browser smoke
+
+The separate browser CI job installs the exact test-only dependencies and
+Chromium shell, then executes the real local app with synthetic input, no
+provider credentials and all external browser requests blocked. This verifies
+entry pages and selected fail-closed flows at desktop/mobile viewport sizes;
+it is not a full accessibility or hosted-provider audit.
+
 ## Release gates
 
 - Exact source revision, dependency versions and successful fresh-build result.
