@@ -28,17 +28,31 @@ if "pricing" not in [c[1] for c in db.execute("pragma table_info(signups)")]:
 _lock = RLock()
 
 
+class Result:
+    """Rows already read, so no cursor is used after the lock is released."""
+
+    def __init__(self, cursor):
+        self.rows = iter(cursor.fetchall())
+        self.rowcount, self.lastrowid = cursor.rowcount, cursor.lastrowid
+
+    def fetchone(self):
+        return next(self.rows, None)
+
+    def __iter__(self):
+        return self.rows
+
+
 class LockedConnection:
     def __init__(self, connection):
         self.connection = connection
 
     def execute(self, *args, **kwargs):
         with _lock:
-            return self.connection.execute(*args, **kwargs)
+            return Result(self.connection.execute(*args, **kwargs))
 
     def executemany(self, *args, **kwargs):
         with _lock:
-            return self.connection.executemany(*args, **kwargs)
+            return Result(self.connection.executemany(*args, **kwargs))
 
 
 db = LockedConnection(db)
